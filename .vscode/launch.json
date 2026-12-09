@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug with lldb",
+      "program": "${workspaceFolder}/build/clang-debug/scratchpad",
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

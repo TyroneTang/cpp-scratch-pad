@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++23 Visual Reference — Memory, Ownership &amp; STL</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --surface-subtle: #f5f5f4;
+    --border: #e7e5e4;
+    --border-strong: #d6d3d1;
+    --text: #18181b;
+    --text-muted: #52525b;
+    --text-faint: #71717a;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #f8f8f7;
+    --code-border: #e7e5e4;
+    --syn-kw: #6d28d9;
+    --syn-type: #0369a1;
+    --syn-str: #15803d;
+    --syn-num: #b45309;
+    --syn-cm: #71717a;
+    --syn-op: #be123c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0c0c0e;
+    --surface: #141417;
+    --surface-subtle: #1c1c21;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --text-faint: #71717a;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --green: #4ade80;
+    --green-soft: #052e16;
+    --red: #f87171;
+    --red-soft: #450a0a;
+    --amber: #fbbf24;
+    --amber-soft: #451a03;
+    --purple: #c084fc;
+    --purple-soft: #2e1065;
+    --code-bg: #101013;
+    --code-border: #27272a;
+    --syn-kw: #c084fc;
+    --syn-type: #38bdf8;
+    --syn-str: #4ade80;
+    --syn-num: #fbbf24;
+    --syn-cm: #71717a;
+    --syn-op: #fb7185;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .mono {
+    font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Header & Nav */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .brand span.tag {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  nav a:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .theme-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* Layout */
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+
+  .hero {
+    margin-bottom: 3rem;
+  }
+  .hero h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+  }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 640px;
+  }
+
+  section {
+    margin-bottom: 3.75rem;
+    scroll-margin-top: 4.5rem;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .sec-head h2 {
+    font-size: 1.2rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .sec-sub {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Grid & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 780px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card p, .card li {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .card ul {
+    padding-left: 1.1rem;
+    margin-top: 0.4rem;
+  }
+  .card li + li { margin-top: 0.25rem; }
+
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* Diagram Containers */
+  .diagram-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+
+  .diagram-caption {
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    margin-top: 0.65rem;
+    text-align: center;
+  }
+
+  svg text {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  svg .svg-mono {
+    font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, monospace;
+  }
+
+  /* Tables */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    background: var(--surface-subtle);
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  /* Pills & Inline Code */
+  .pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.48rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill-yes { background: var(--green-soft); color: var(--green); }
+  .pill-no { background: var(--red-soft); color: var(--red); }
+  .pill-warn { background: var(--amber-soft); color: var(--amber); }
+  .pill-info { background: var(--accent-soft); color: var(--accent); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); }
+
+  :not(pre) > code {
+    font-size: 0.8em;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  /* Code Blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.05rem;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    margin-top: 0.65rem;
+  }
+
+  .kw { color: var(--syn-kw); font-weight: 500; }
+  .ty { color: var(--syn-type); }
+  .st { color: var(--syn-str); }
+  .nm { color: var(--syn-num); }
+  .cm { color: var(--syn-cm); font-style: italic; }
+  .op { color: var(--syn-op); font-weight: 600; }
+
+  /* Callout */
+  .callout {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .callout.danger {
+    background: var(--red-soft);
+    border-color: color-mix(in srgb, var(--red) 28%, transparent);
+    color: var(--text);
+  }
+  .callout.tip {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--text);
+  }
+  .callout-label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    margin-top: 0.1rem;
+  }
+  .callout.danger .callout-label { color: var(--red); }
+  .callout.tip .callout-label { color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      C++23 Visual Reference
+      <span class="tag">6 Pillars</span>
+    </div>
+    <nav>
+      <a href="#operators">1. * &amp; &amp;</a>
+      <a href="#combinations">2. Combinations</a>
+      <a href="#raii">3. RAII</a>
+      <a href="#move">4. Copy vs Move</a>
+      <a href="#stl">5. STL &amp; Iterators</a>
+      <a href="#modern">6. Modern Types</a>
+      <button class="theme-btn" id="themeBtn" type="button">Dark mode</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>C++ Core Mental Models</h1>
+    <p>A minimalist diagram &amp; code sheet covering operators, pointer/reference combinations, RAII lifetimes, move semantics, STL containers, and modern safety types.</p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. CORE OPERATORS: * AND & (TYPE VS EXPRESSION)           -->
+  <!-- ========================================================= -->
+  <section id="operators">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Core Operators: <code>*</code> and <code>&amp;</code> (Type vs. Expression)</h2>
+    </div>
+    <p class="sec-sub">The same two symbols mean completely different things depending on whether they appear in a <strong>type declaration</strong> or in a <strong>value expression</strong>.</p>
+
+    <div class="stack">
+      <div class="grid-2">
+        <div class="card">
+          <h3>In a Type (Declaration) <span class="pill pill-info">Creates a type</span></h3>
+          <ul>
+            <li><code>int&amp; r = a;</code> — <strong>Reference</strong>: permanent nickname/alias for <code>a</code>. Same address, cannot be null, never rebinds.</li>
+            <li><code>int* p = &amp;a;</code> — <strong>Pointer</strong>: separate box storing a memory address. Can be <code>nullptr</code>, can rebind.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>In an Expression (Action) <span class="pill pill-purple">Operates on a value</span></h3>
+          <ul>
+            <li><code>&amp;a</code> — <strong>Address-of</strong>: produces the memory address of <code>a</code> (yields an <code>int*</code>).</li>
+            <li><code>*p</code> — <strong>Dereference</strong>: follows the address stored in <code>p</code> to access the value at that address.</li>
+            <li><code>p-&gt;x</code> — Shorthand for <code>(*p).x</code> (dereference + member access).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SVG Memory Diagram -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 210" width="100%" height="auto" role="img" aria-label="Memory diagram of variable, reference, and pointer">
+          <defs>
+            <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
+            </marker>
+          </defs>
+
+          <!-- Variable a + Reference r (same box!) -->
+          <g color="var(--text)">
+            <text x="60" y="34" font-size="12" font-weight="600" fill="var(--text-muted)">Box in Stack Memory</text>
+            <rect x="60" y="48" width="190" height="86" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="76" y="70" font-size="11" class="svg-mono" fill="var(--text-faint)">addr: 0x100</text>
+            <text x="155" y="108" font-size="26" font-weight="700" text-anchor="middle" class="svg-mono" fill="var(--text)">42</text>
+
+            <!-- Labels pointing to same box -->
+            <rect x="60" y="148" width="84" height="28" rx="6" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+            <text x="102" y="166" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--text)">int a</text>
+
+            <rect x="156" y="148" width="94" height="28" rx="6" fill="var(--green-soft)" stroke="var(--green)"/>
+            <text x="203" y="166" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--green)">int&amp; r</text>
+
+            <text x="155" y="196" font-size="11" text-anchor="middle" fill="var(--text-faint)">&amp;a == &amp;r == 0x100 (same box)</text>
+          </g>
+
+          <!-- Pointer p (separate box storing address) -->
+          <g color="var(--purple)">
+            <text x="410" y="34" font-size="12" font-weight="600" fill="var(--text-muted)">Separate Pointer Box</text>
+            <rect x="410" y="48" width="190" height="86" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.5"/>
+            <text x="426" y="70" font-size="11" class="svg-mono" fill="var(--text-faint)">addr: 0x200 (&amp;p)</text>
+            <text x="505" y="106" font-size="20" font-weight="700" text-anchor="middle" class="svg-mono" fill="var(--purple)">0x100</text>
+
+            <rect x="452" y="148" width="106" height="28" rx="6" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+            <text x="505" y="166" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--text)">int* p</text>
+            <text x="505" y="196" font-size="11" text-anchor="middle" fill="var(--text-faint)">p holds 0x100; &amp;p is 0x200</text>
+
+            <!-- Arrow from p to a -->
+            <path d="M 410 92 C 350 92, 315 92, 258 92" fill="none" stroke="var(--purple)" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+            <rect x="292" y="64" width="76" height="22" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="330" y="79" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--purple)">*p → 42</text>
+          </g>
+
+          <!-- Quick Legend -->
+          <g>
+            <rect x="645" y="48" width="180" height="128" rx="8" fill="var(--surface-subtle)" stroke="var(--border)"/>
+            <text x="660" y="72" font-size="11" font-weight="600" fill="var(--text)">Expressions</text>
+            <text x="660" y="96" font-size="12" class="svg-mono" fill="var(--text)">&amp;a   → 0x100</text>
+            <text x="660" y="118" font-size="12" class="svg-mono" fill="var(--text)">p    → 0x100</text>
+            <text x="660" y="140" font-size="12" class="svg-mono" fill="var(--text)">*p   → 42</text>
+            <text x="660" y="162" font-size="12" class="svg-mono" fill="var(--text)">&amp;p   → 0x200</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">A reference is a second name on the original box. A pointer is its own box containing the target's address.</div>
+      </div>
+
+      <pre><code><span class="ty">int</span> a = <span class="nm">10</span>;
+<span class="ty">int</span><span class="op">&amp;</span> r = a;      <span class="cm">// TYPE: reference (alias to a). Never rebinds.</span>
+<span class="ty">int</span><span class="op">*</span> p = <span class="op">&amp;</span>a;     <span class="cm">// TYPE: pointer | EXPR: &amp;a takes address of a.</span>
+
+r = <span class="nm">20</span>;          <span class="cm">// Mutates a directly (a == 20). No dereference needed.</span>
+<span class="op">*</span>p = <span class="nm">42</span>;         <span class="cm">// EXPR: *p follows p to a, mutates a (a == 42).</span>
+
+<span class="ty">int</span> b = <span class="nm">99</span>;
+p = <span class="op">&amp;</span>b;          <span class="cm">// Rebinds p to point at b (a stays 42).</span>
+r = b;           <span class="cm">// Does NOT rebind r! Copies 99 into a (a == 99).</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. COMBINATIONS & EFFECTS                                 -->
+  <!-- ========================================================= -->
+  <section id="combinations">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Combinations &amp; Effects</h2>
+    </div>
+    <p class="sec-sub">Read pointer declarations <strong>right-to-left</strong>. Separate two independent permissions: <em>can I mutate the target value?</em> vs. <em>can I rebind to a different target?</em></p>
+
+    <div class="stack">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Read Right-to-Left</th>
+              <th>Mutate Value?</th>
+              <th>Rebind Target?</th>
+              <th>Nullable?</th>
+              <th>Primary Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>T&amp;</code></td>
+              <td>reference to <code>T</code></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td>Mutate caller's object in-place (e.g. <code>swap_values</code>)</td>
+            </tr>
+            <tr>
+              <td><code>const T&amp;</code></td>
+              <td>reference to const <code>T</code></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td>Default for read-only params (zero copy)</td>
+            </tr>
+            <tr>
+              <td><code>T*</code></td>
+              <td>pointer to <code>T</code></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td>Rebinding walker (<code>ConfigNode* curr</code>) or optional mutable return</td>
+            </tr>
+            <tr>
+              <td><code>const T*</code></td>
+              <td>pointer to const <code>T</code></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td>Nullable read-only view (e.g. <code>find_first_above</code>)</td>
+            </tr>
+            <tr>
+              <td><code>T* const</code></td>
+              <td>const pointer to <code>T</code></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td>Fixed address, mutable data (rare — prefer <code>T&amp;</code> if non-null)</td>
+            </tr>
+            <tr>
+              <td><code>const T* const</code></td>
+              <td>const ptr to const <code>T</code></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-no">No</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td>Locked read-only pointer</td>
+            </tr>
+            <tr>
+              <td><code>T*&amp;</code></td>
+              <td>reference to pointer to <code>T</code></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td><span class="pill pill-yes">Caller's ptr</span></td>
+              <td><span class="pill pill-yes">Yes</span></td>
+              <td>Rebind caller's pointer cleanly (modern C++ over <code>T**</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Compound Expressions</h3>
+          <ul>
+            <li><code>*&amp;x</code> → cancels out to <code>x</code> (address-of, then deref).</li>
+            <li><code>&amp;*p</code> → cancels out to <code>p</code> (deref, then address-of).</li>
+            <li><code>it-&gt;second</code> → value inside a map entry (<code>pair.second</code>).</li>
+            <li><code>&amp;it-&gt;second</code> → pointer to that map entry's value (<code>-&gt;</code> binds tighter than <code>&amp;</code>).</li>
+            <li><code>curr = &amp;it-&gt;second;</code> → step walker down one level.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Example: <code>T*</code> vs <code>const T*</code> vs <code>T*&amp;</code></h3>
+          <pre style="margin-top:0.35rem;"><code><span class="cm">// Rebind caller's pointer (use T*&amp;, not T**)</span>
+<span class="ty">void</span> point_to_max(<span class="ty">int</span><span class="op">&amp;</span> a, <span class="ty">int</span><span class="op">&amp;</span> b, <span class="ty">int</span><span class="op">*&amp;</span> out) {
+    out = (b &gt; a) ? <span class="op">&amp;</span>b : <span class="op">&amp;</span>a;
+}
+
+<span class="cm">// Walking nested map with rebindable pointer</span>
+<span class="ty">ConfigNode</span><span class="op">*</span> curr = <span class="op">&amp;</span>root;
+<span class="kw">auto</span> it = curr<span class="op">-&gt;</span>as_map().find(<span class="st">"planner"</span>);
+curr = <span class="op">&amp;</span>it<span class="op">-&gt;</span>second;  <span class="cm">// rebind to child node</span>
+<span class="op">*</span>curr = new_val;     <span class="cm">// mutate node in-place</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. LIFETIMES & OWNERSHIP (RAII)                           -->
+  <!-- ========================================================= -->
+  <section id="raii">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Lifetimes &amp; Ownership (RAII)</h2>
+    </div>
+    <p class="sec-sub"><strong>RAII</strong> (Resource Acquisition Is Initialization): every heap allocation is owned by a stack object whose destructor frees it automatically when scope <code>{ }</code> exits — no garbage collector, no manual <code>delete</code>.</p>
+
+    <div class="stack">
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 220" width="100%" height="auto" role="img" aria-label="Stack vs Heap ownership with unique_ptr">
+          <defs>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+            </marker>
+          </defs>
+
+          <!-- Stack -->
+          <rect x="24" y="16" width="350" height="186" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"/>
+          <text x="44" y="42" font-size="12" font-weight="700" fill="var(--text)">STACK (fast, fixed scope lifetime)</text>
+
+          <rect x="44" y="58" width="310" height="58" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+          <text x="58" y="79" font-size="12" font-weight="600" class="svg-mono" fill="var(--text)">ConfigNode root</text>
+          <text x="58" y="101" font-size="11" class="svg-mono" fill="var(--accent)">std::unique_ptr&lt;Map&gt;  [0x7f04]</text>
+
+          <rect x="44" y="128" width="310" height="58" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+          <text x="58" y="149" font-size="12" font-weight="600" class="svg-mono" fill="var(--text)">std::vector&lt;int&gt; v</text>
+          <text x="58" y="171" font-size="11" class="svg-mono" fill="var(--accent)">{ data: 0x7f80, size: 4, cap: 4 }</text>
+
+          <!-- Heap -->
+          <rect x="466" y="16" width="370" height="186" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"/>
+          <text x="486" y="42" font-size="12" font-weight="700" fill="var(--text)">HEAP (dynamic size, owned via RAII)</text>
+
+          <rect x="486" y="58" width="330" height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="500" y="79" font-size="11" class="svg-mono" fill="var(--text-faint)">0x7f04 — Map (std::map)</text>
+          <text x="500" y="101" font-size="12" class="svg-mono" fill="var(--text)">{ "planner" → ConfigNode, ... }</text>
+
+          <rect x="486" y="128" width="330" height="58" rx="7" fill="var(--green-soft)" stroke="var(--green)"/>
+          <text x="500" y="149" font-size="11" class="svg-mono" fill="var(--text-faint)">0x7f80 — contiguous int[4]</text>
+          <text x="500" y="171" font-size="12" class="svg-mono" fill="var(--text)">[ 4 | 19 | 7 | 12 ]</text>
+
+          <!-- Arrows -->
+          <line x1="354" y1="87" x2="478" y2="87" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+          <text x="416" y="79" font-size="10" text-anchor="middle" fill="var(--text-faint)">owns (unique)</text>
+
+          <line x1="354" y1="157" x2="478" y2="157" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+          <text x="416" y="149" font-size="10" text-anchor="middle" fill="var(--text-faint)">owns buffer</text>
+        </svg>
+        <div class="diagram-caption">When <code>root</code> or <code>v</code> goes out of scope, its destructor automatically deletes the heap memory it owns.</div>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-label">Dangling Traps</div>
+        <div>
+          <strong>1. Pop-after-ref (Problem 2):</strong> Binding <code>const auto&amp; top = heap.back();</code> then calling <code>heap.pop_back();</code> destroys the object while <code>top</code> still refers to it → <strong>Undefined Behavior</strong>.<br>
+          <strong>2. Vector reallocation (Problem 1):</strong> Returning <code>std::string_view</code> or <code>int*</code> into a <code>std::vector</code> stays valid only until a later <code>push_back()</code> reallocates the buffer.<br>
+          <strong>3. Returning local address:</strong> Never return <code>&amp;local_var</code> — the stack frame disappears on <code>return</code>.
+        </div>
+      </div>
+
+      <pre><code><span class="cm">// ❌ BUG (Problem 2 trap): reference dangles after pop_back()</span>
+<span class="kw">const auto</span><span class="op">&amp;</span> [ts, ch, idx, msg] = min_heap.back();
+min_heap.pop_back();              <span class="cm">// destroys the tuple!</span>
+results.push_back(msg);           <span class="cm">// 💥 USE-AFTER-FREE (ASan catches this)</span>
+
+<span class="cm">// ✅ FIX: move out by value BEFORE destroying the slot</span>
+<span class="kw">auto</span> [ts, ch, idx, msg] = std::move(min_heap.back());
+min_heap.pop_back();              <span class="cm">// safe — we own our own local msg</span>
+results.push_back(std::move(msg));
+
+<span class="cm">// ✅ RAII single-owner heap allocation (like ConfigNode)</span>
+<span class="kw">auto</span> child = std::make_unique&lt;<span class="ty">Map</span>&gt;();  <span class="cm">// cannot copy, only std::move()</span>
+                                        <span class="cm">// auto-freed at end of scope }</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 4. COPY VS. MOVE (std::move)                              -->
+  <!-- ========================================================= -->
+  <section id="move">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Copy vs. Move (<code>std::move</code>)</h2>
+    </div>
+    <p class="sec-sub"><code>std::move(x)</code> does <strong>not</strong> move anything by itself — it casts <code>x</code> to an rvalue (<code>T&amp;&amp;</code>), giving the destination permission to steal <code>x</code>'s internal heap pointer in <code>O(1)</code> instead of cloning every byte in <code>O(N)</code>.</p>
+
+    <div class="stack">
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 205" width="100%" height="auto" role="img" aria-label="Copy vs Move diagram">
+          <!-- Copy side -->
+          <rect x="20" y="14" width="395" height="176" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"/>
+          <text x="38" y="38" font-size="12" font-weight="700" fill="var(--amber)">COPY — b = a  (O(N) heap alloc)</text>
+
+          <rect x="38" y="54" width="105" height="44" rx="6" fill="var(--surface)" stroke="var(--border-strong)"/>
+          <text x="90" y="73" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--text)">a (ptr)</text>
+          <text x="90" y="89" font-size="10" text-anchor="middle" class="svg-mono" fill="var(--text-faint)">0x1000</text>
+
+          <rect x="210" y="54" width="186" height="44" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"/>
+          <text x="303" y="80" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--text)">"lidar_frame_..."</text>
+          <line x1="143" y1="76" x2="204" y2="76" stroke="var(--amber)" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+          <rect x="38" y="122" width="105" height="44" rx="6" fill="var(--surface)" stroke="var(--border-strong)"/>
+          <text x="90" y="141" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--text)">b (ptr)</text>
+          <text x="90" y="157" font-size="10" text-anchor="middle" class="svg-mono" fill="var(--text-faint)">0x2000 (new!)</text>
+
+          <rect x="210" y="122" width="186" height="44" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"/>
+          <text x="303" y="148" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--text)">"lidar_frame_..."</text>
+          <line x1="143" y1="144" x2="204" y2="144" stroke="var(--amber)" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+          <!-- Move side -->
+          <rect x="445" y="14" width="395" height="176" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"/>
+          <text x="463" y="38" font-size="12" font-weight="700" fill="var(--green)">MOVE — b = std::move(a)  (O(1) ptr steal)</text>
+
+          <rect x="463" y="54" width="105" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="515" y="73" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--text-faint)">a (empty)</text>
+          <text x="515" y="89" font-size="10" text-anchor="middle" class="svg-mono" fill="var(--text-faint)">nullptr</text>
+
+          <rect x="463" y="122" width="105" height="44" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
+          <text x="515" y="141" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--text)">b (ptr)</text>
+          <text x="515" y="157" font-size="10" text-anchor="middle" class="svg-mono" fill="var(--green)">0x1000</text>
+
+          <rect x="635" y="88" width="186" height="44" rx="6" fill="var(--green-soft)" stroke="var(--green)"/>
+          <text x="728" y="114" font-size="12" text-anchor="middle" class="svg-mono" fill="var(--text)">"lidar_frame_..."</text>
+          <path d="M 568 144 C 600 144, 602 110, 629 110" fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#arr-green)"/>
+        </svg>
+        <div class="diagram-caption">Moving transfers the existing heap buffer in O(1). Never rely on a moved-from object's value — only destroy or reassign it.</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>When Move Matters vs. Doesn't</h3>
+          <ul>
+            <li><strong>Big win:</strong> <code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>, <code>std::map</code> (heap-owning types).</li>
+            <li><strong>No-op (= copy):</strong> <code>int</code>, <code>double</code>, <code>std::pair&lt;int64_t, int64_t&gt;</code> (trivial values in Problem 3).</li>
+            <li><strong>Never move <code>const</code>:</strong> <code>std::move(const_str)</code> silently falls back to a copy!</li>
+            <li><strong>Never <code>return std::move(local);</code>:</strong> it blocks NRVO (copy elision). Just <code>return local;</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Pattern from Problems 1 &amp; 2</h3>
+          <pre style="margin-top:0.35rem;"><code><span class="cm">// Problem 1: take sink param by value, then move in</span>
+<span class="ty">void</span> record(<span class="kw">const</span> std::<span class="ty">string</span><span class="op">&amp;</span> topic,
+            <span class="ty">int64_t</span> ts, std::<span class="ty">string</span> payload) {
+    channels[topic].payloads.push_back(std::move(payload));
+}
+
+<span class="cm">// Return local by value (NRVO — zero copy &amp; zero move!)</span>
+<span class="ty">ConfigNode</span> apply_dot_overrides(...) {
+    <span class="ty">ConfigNode</span> result = base_config;
+    <span class="kw">return</span> result; <span class="cm">// don't write std::move(result)</span>
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 5. CORE STL CONTAINERS & ITERATORS                        -->
+  <!-- ========================================================= -->
+  <section id="stl">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>Core STL Containers &amp; Iterators</h2>
+    </div>
+    <p class="sec-sub">Pick the container that matches your access pattern. Iterators are generalized pointers representing half-open ranges <code>[begin(), end())</code> — <strong>never dereference <code>end()</code></strong>.</p>
+
+    <div class="stack">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Container</th>
+              <th>Memory Layout</th>
+              <th>Lookup / Access</th>
+              <th>Insert / Erase</th>
+              <th>Best For (Problems 1–5)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>std::vector&lt;T&gt;</code></td>
+              <td>Contiguous array</td>
+              <td><code>O(1)</code> index; <code>O(log N)</code> sorted</td>
+              <td><code>O(1)</code> amort. back</td>
+              <td>Default sequence, binary search (P1), sort/merge (P3), heap backing (P2)</td>
+            </tr>
+            <tr>
+              <td><code>std::deque&lt;T&gt;</code></td>
+              <td>Chunked blocks</td>
+              <td><code>O(1)</code> front/back/index</td>
+              <td><code>O(1)</code> both ends</td>
+              <td>Sliding-window monotonic queue (P4)</td>
+            </tr>
+            <tr>
+              <td><code>std::unordered_map</code></td>
+              <td>Hash table buckets</td>
+              <td><code>O(1)</code> avg (<code>O(N)</code> worst)</td>
+              <td><code>O(1)</code> avg</td>
+              <td>Fast key lookup when order doesn't matter (P1 topics, P5 overrides)</td>
+            </tr>
+            <tr>
+              <td><code>std::map</code></td>
+              <td>Red-Black tree (sorted)</td>
+              <td><code>O(log N)</code></td>
+              <td><code>O(log N)</code></td>
+              <td>Ordered keys, range queries, recursive structs like <code>ConfigNode</code> (P5)</td>
+            </tr>
+            <tr>
+              <td>Heap on <code>vector</code></td>
+              <td>Implicit binary tree</td>
+              <td><code>O(1)</code> min/max at <code>front()</code></td>
+              <td><code>O(log N)</code> push/pop</td>
+              <td>K-way merge with <code>std::greater&lt;&gt;{}</code> for min-heap (P2)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Half-open range + upper_bound SVG -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 148" width="100%" height="auto" role="img" aria-label="Half-open iterator range and upper_bound">
+          <text x="30" y="24" font-size="12" font-weight="600" fill="var(--text)">Half-Open Range [begin(), end()) &amp; std::upper_bound(ts, query_ms = 65)</text>
+
+          <!-- Cells -->
+          <g class="svg-mono" font-size="13" text-anchor="middle">
+            <rect x="40"  y="46" width="110" height="44" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+            <text x="95"  y="73" fill="var(--text)">50</text>
+
+            <rect x="158" y="46" width="110" height="44" rx="5" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="213" y="73" fill="var(--green)" font-weight="700">60</text>
+
+            <rect x="276" y="46" width="110" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="331" y="73" fill="var(--accent)" font-weight="700">70</text>
+
+            <rect x="394" y="46" width="110" height="44" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+            <text x="449" y="73" fill="var(--text)">80</text>
+
+            <rect x="512" y="46" width="110" height="44" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+            <text x="567" y="73" fill="var(--text)">90</text>
+
+            <!-- end() sentinel -->
+            <rect x="642" y="46" width="140" height="44" rx="5" fill="var(--red-soft)" stroke="var(--red)" stroke-dasharray="4 3"/>
+            <text x="712" y="73" fill="var(--red)" font-size="12">end() — DO NOT *</text>
+          </g>
+
+          <!-- Pointer annotations -->
+          <text x="95"  y="112" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--text-faint)">↑ begin()</text>
+          <text x="213" y="112" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--green)">↑ it - 1 (≤ 65)</text>
+          <text x="331" y="112" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--accent)">↑ upper_bound (&gt; 65)</text>
+          <text x="712" y="112" font-size="11" text-anchor="middle" class="svg-mono" fill="var(--red)">↑ returned if query ≥ 90</text>
+
+          <text x="40" y="136" font-size="11" fill="var(--text-faint)">Check if (it == ts.begin()) for "too early", then step back 1 — safe even when it == ts.end()!</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Safe <code>.find()</code> &amp; In-Place Erase</h3>
+          <pre style="margin-top:0.35rem;"><code><span class="cm">// Never use m[k] just to check existence (it inserts!)</span>
+<span class="kw">if</span> (<span class="kw">auto</span> it = m.find(key); it != m.end()) {
+    it<span class="op">-&gt;</span>second = <span class="nm">15.5</span>;
+}
+
+<span class="cm">// Safe iterator erasure (Drill 9)</span>
+<span class="kw">for</span> (<span class="kw">auto</span> it = det.begin(); it != det.end(); ) {
+    <span class="kw">if</span> (it<span class="op">-&gt;</span>second &lt; min_conf) {
+        it = det.erase(it); <span class="cm">// returns next valid it</span>
+    } <span class="kw">else</span> {
+        ++it;
+    }
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Algorithms: <code>upper_bound</code> &amp; Min-Heap</h3>
+          <pre style="margin-top:0.35rem;"><code><span class="cm">// Problem 1: latest timestamp &lt;= query_ms</span>
+<span class="kw">auto</span> it = std::upper_bound(ts.begin(), ts.end(), q);
+<span class="kw">if</span> (it == ts.begin()) <span class="kw">return</span> <span class="st">""</span>;
+<span class="kw">auto</span> idx = <span class="kw">static_cast</span>&lt;std::<span class="ty">size_t</span>&gt;(it - ts.begin() - <span class="nm">1</span>);
+
+<span class="cm">// Problem 2: min-heap (default is max-heap)</span>
+std::make_heap(h.begin(), h.end(), std::greater&lt;&gt;{});
+std::pop_heap(h.begin(), h.end(), std::greater&lt;&gt;{});
+<span class="kw">auto</span> top = std::move(h.back());
+h.pop_back();</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 6. MODERN VALUE TYPES & SAFETY                            -->
+  <!-- ========================================================= -->
+  <section id="modern">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>Modern Value Types &amp; Safety</h2>
+    </div>
+    <p class="sec-sub">Prefer expressive, compiler-checked standard types over raw pointers, magic sentinels, or implicit integer conversions.</p>
+
+    <div class="grid-2">
+      <!-- string_view -->
+      <div class="card">
+        <h3><code>std::string_view</code> <span class="pill pill-info">Non-owning slice</span></h3>
+        <p>Just <code>{ const char* ptr, size_t len }</code> (16 bytes). Zero allocation when passing literals or substrings.</p>
+        <p style="margin-top:0.3rem;"><strong>Watch out:</strong> Never outlives the underlying <code>std::string</code> (no dangling views!).</p>
+        <pre><code>std::<span class="ty">string_view</span> get_state(<span class="kw">const</span> std::<span class="ty">string</span><span class="op">&amp;</span> k) <span class="kw">const</span> {
+    <span class="kw">return</span> channel<span class="op">-&gt;</span>second.payloads[idx]; <span class="cm">// zero copy</span>
+}</code></pre>
+      </div>
+
+      <!-- variant -->
+      <div class="card">
+        <h3><code>std::variant&lt;Ts...&gt;</code> <span class="pill pill-purple">Tagged union</span></h3>
+        <p>Holds <strong>exactly one</strong> type from a fixed set on the stack, with runtime tag checking (used in Problem 5's <code>ConfigNode</code>).</p>
+        <pre><code><span class="kw">using</span> <span class="ty">Scalar</span> = std::<span class="ty">variant</span>&lt;<span class="ty">int</span>, <span class="ty">double</span>, <span class="ty">bool</span>, std::<span class="ty">string</span>&gt;;
+<span class="ty">Scalar</span> s = <span class="nm">1.8</span>;
+std::visit([](<span class="kw">const auto</span><span class="op">&amp;</span> v) { std::cout &lt;&lt; v; }, s);
+<span class="cm">// Compare active type: a.index() == b.index()</span></code></pre>
+      </div>
+
+      <!-- optional -->
+      <div class="card">
+        <h3><code>std::optional&lt;T&gt;</code> <span class="pill pill-yes">Value or empty</span></h3>
+        <p>Cleaner than sentinel values like <code>-1</code> or <code>""</code> when returning a value that might not exist — no heap allocation.</p>
+        <pre><code>std::<span class="ty">optional</span>&lt;<span class="ty">double</span>&gt; find_speed(std::<span class="ty">string_view</span> id) {
+    <span class="kw">if</span> (!found) <span class="kw">return</span> std::nullopt;
+    <span class="kw">return</span> <span class="nm">14.5</span>;
+}
+<span class="kw">if</span> (<span class="kw">auto</span> spd = find_speed(<span class="st">"ego"</span>)) use(<span class="op">*</span>spd);</code></pre>
+      </div>
+
+      <!-- Signed vs Unsigned -->
+      <div class="card">
+        <h3><code>std::size_t</code> vs. <code>int64_t</code> <span class="pill pill-warn">Sign safety</span></h3>
+        <p><code>.size()</code> returns <strong>unsigned</strong> <code>std::size_t</code>. Subtracting below <code>0</code> wraps around to <code>18446744073709551615</code>!</p>
+        <pre><code><span class="cm">// ❌ BUG when v is empty: v.size() - 1 wraps to huge uint!</span>
+<span class="kw">for</span> (std::<span class="ty">size_t</span> i = <span class="nm">0</span>; i &lt; v.size() - <span class="nm">1</span>; ++i) {}
+
+<span class="cm">// ✅ SAFE: add on left, or guard !v.empty()</span>
+<span class="kw">for</span> (std::<span class="ty">size_t</span> i = <span class="nm">0</span>; i + <span class="nm">1</span> &lt; v.size(); ++i) {}
+<span class="cm">// Timestamps &amp; diffs: use signed int64_t (deltas can be &lt; 0)</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Generated for <code>/workspace/project</code> — C++23 Scratchpad Reference</span>
+    <span>Compile flags: <code>-std=c++23 -Wall -Wextra -Wconversion -Wshadow -fsanitize=address,undefined</code></span>
+  </footer>
+</main>
+
+<script>
+  const btn = document.getElementById('themeBtn');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('cpp-ref-theme');
+  if (saved === 'dark') {
+    root.setAttribute('data-theme', 'dark');
+    btn.textContent = 'Light mode';
+  }
+  btn.addEventListener('click', () => {
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    localStorage.setItem('cpp-ref-theme', isDark ? 'light' : 'dark');
+    btn.textContent = isDark ? 'Dark mode' : 'Light mode';
+  });
+</script>
+</body>
+</html>

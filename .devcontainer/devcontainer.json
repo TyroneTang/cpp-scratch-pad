@@ -1,0 +1,39 @@
+{
+  "name": "cpp-scratchpad",
+  "dockerComposeFile": "./docker-compose.yaml",
+  "service": "devcontainer",
+  "runServices": [
+    "devcontainer"
+  ],
+  "workspaceFolder": "/workspace/project",
+  "remoteUser": "devuser",
+  "containerUser": "devuser",
+  "updateRemoteUserUID": true,
+  "shutdownAction": "stopCompose",
+  "postStartCommand": ".devcontainer/post_start_command.sh",
+  "waitFor": "postStartCommand",
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools",
+        "twxs.cmake",
+        "vadimcn.vscode-lldb",
+        "xaver.clang-format",
+        "mhutchie.git-graph",
+        "donjayamanne.githistory",
+        "grimmer.vscode-back-forward-button",
+        "nick-rudenko.back-n-forth",
+        "redhat.vscode-yaml",
+        "yzhang.markdown-all-in-one",
+        "azemoh.one-monokai",
+        "ms-azuretools.vscode-docker",
+        "anthropic.claude-code",
+        "Google.google-antigravity"
+      ]
+    }
+  }
+}
